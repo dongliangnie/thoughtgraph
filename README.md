@@ -2,9 +2,13 @@
 
 Chrome / Edge Manifest V3 extension. Capture the current ChatGPT conversation and turn it into an offline, dialogue-style HTML article. No backend is required.
 
+![ThoughtGraph workbench](docs/workbench.png)
+
+<sub>Demo data: the left pane previews the exported AI-enhanced article while the side panel keeps revisions.</sub>
+
 ## Install / update
 
-Unzip and load `thoughtgraph-v0.4` via Developer mode → Load unpacked at `chrome://extensions/`. To preserve locally saved API configuration where possible, overwrite the files in the *existing unpacked extension directory* and press Reload on that extension's card. Loading a different path may create a new extension ID and require re-entering credentials. Disable duplicate old versions. The extension requests read access to `*.oaiusercontent.com` only to download conversation images at their original resolution (Chrome may show a permission notice on reload).
+Download the latest `thoughtgraph-v0.4.0.zip` from [Releases](../../releases), unzip it, and load the folder via Developer mode → Load unpacked at `chrome://extensions/`. Alternatively, unzip and load the source directory directly. To preserve locally saved API configuration where possible, overwrite the files in the *existing unpacked extension directory* and press Reload on that extension's card. Loading a different path may create a new extension ID and require re-entering credentials. Disable duplicate old versions. The extension requests read access to `*.oaiusercontent.com` only to download conversation images at their original resolution (Chrome may show a permission notice on reload).
 
 ## Workflow
 
@@ -28,3 +32,7 @@ Raw capture is held internally for editing and undo; final HTML contains only th
 ## Validation
 
 Node syntax checks and Chromium/Playwright simulated API and extension-storage workflow passed: initial polish, current-draft targeted revision, undo, validated layout update, single-version HTML download without superseded question text, code frame, MathML, search and theme. Browser policy in the development environment blocks installing real extensions; no real ChatGPT account or real API gateway was tested. Demo and screenshot use synthetic sample content and mock API responses.
+
+## License
+
+MIT © 2026 Dongliang Nie. See [LICENSE](LICENSE).
