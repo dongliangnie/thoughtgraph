@@ -1,0 +1,11 @@
+[Unit]
+Description=Mirror ThoughtGraph extension to Windows E drive
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/niedongliang/workspace/thoughtgraph/scripts/sync-to-windows.py --watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,38 +1,129 @@
-# ThoughtGraph v0.4 — AI Dialogue Workbench
+<div align="center">
 
-Chrome / Edge Manifest V3 extension. Capture the current ChatGPT conversation and turn it into an offline, dialogue-style HTML article. No backend is required.
+<img src="docs/logo.svg" width="72" height="72" alt="ThoughtGraph 标识">
 
-![ThoughtGraph workbench](docs/workbench.png)
+# ThoughtGraph
 
-<sub>Demo data: the left pane previews the exported AI-enhanced article while the side panel keeps revisions.</sub>
+**让好对话，成为好文章。**
 
-## Install / update
+捕获 ChatGPT 对话，用 AI 润色与排版，导出可以离线阅读的 HTML 文章。
 
-Download the latest `thoughtgraph-v0.4.1.zip` from [Releases](../../releases), unzip it, and load the folder via Developer mode → Load unpacked at `chrome://extensions/`. Alternatively, unzip and load the source directory directly. To preserve locally saved API configuration where possible, overwrite the files in the *existing unpacked extension directory* and press Reload on that extension's card. Loading a different path may create a new extension ID and require re-entering credentials. Disable duplicate old versions. The extension requests read access to `*.oaiusercontent.com` only to download conversation images at their original resolution (Chrome may show a permission notice on reload).
+Chrome / Edge 扩展 &nbsp; · &nbsp; 自选 AI 服务 &nbsp; · &nbsp; 无需部署后端
 
-## Workflow
+[下载安装](https://github.com/dongliangnie/thoughtgraph/releases) &nbsp; / &nbsp; [快速开始](#快速开始) &nbsp; / &nbsp; [使用指南](#使用指南) &nbsp; / &nbsp; [开发说明](docs/development.md)
 
-1. Open ChatGPT and click ThoughtGraph → 捕获并增强. Do not change conversations while it captures; the workbench opens automatically.
-2. Configure the API before capturing: click API 设置 in the popup. It opens a persistent options tab (also reachable from the extension's Details → Extension options), so it does not close when you switch windows. Enter the OpenAI-compatible endpoint and model (the domain-only form adds `/v1/chat/completions`), tick the consent box, and click 保存并授权. The same settings are restored inside the workbench, so a capture starts enhancing without another setup step. Remember Key is opt-in; the plaintext key stays in extension-local storage, bound to the endpoint. Do not enable on shared devices. Consent is remembered for the same endpoint; changing the endpoint revokes it.
-3. On later captures, the first enhancement starts by itself as soon as the workbench loads, using the saved scope, style and concurrency (defaults: both roles, light editing, 3 parallel). Concurrency means simultaneous API requests, not simultaneous messages: long answers are split into batches and share one request pool, so the next message starts as soon as any slot frees. If no endpoint, key or consent is stored, the sidebar asks for it and 开始润色 remains available. The preview reflects the current draft after each run.
-4. Use the right-hand AI 编辑助手 to keep refining. Select 文字编辑 or 网页排版. For text, select the whole article, all questions, all answers, or one numbered message. Type a request and click 应用修改 (Ctrl/Cmd+Enter also works). Each revision uses the current draft rather than the original capture. 消息管理 lists every message: 修改回答 selects that answer for revision, 删除回答 removes it from the preview and export (恢复 or 撤销 brings it back). 撤销 restores the prior run's draft/layout (up to 12 snapshots in memory).
-5. Export 增强版. There is no raw/original export: the file contains only the current enhanced draft — no hidden original question, original/edited switch, raw-text duplicates, API key or revision prompts. Export stays disabled until at least one message is enhanced. A successfully reviewed question may be unchanged if no edit is necessary; protected-only messages are retained. Failed/unprocessed questions block final export. Failed/unprocessed answers require explicit confirmation before exporting as-is.
+</div>
 
-## Revision scope
+<br>
 
-- Text revisions edit safe text nodes; code, formulas, images, tables and links are protected. Numeric checks and length checks apply. They do not guarantee semantic equivalence; review the draft before publication.
-- Layout revisions support image width (480/600/720/900 px), text size (15–20 px), content width (680/780/900/1020 px), display math scale (1.12/1.18/1.3/1.4), and code frame theme (light/dark). Model responses are validated against this whitelist; no arbitrary CSS/JS/HTML is executed. Layout changes are global. Unsupported requests require a different implementation.
-- A new text instruction acts on the current draft; it is not an unrestricted document-writing agent and does not send the entire editing chat history as model context. No arbitrary structural rewrites, new figures, or cross-message reordering.
-- Preview uses a sandboxed iframe and is static; the downloaded document supports search, role filtering, theme, image enlargement, copying and printing.
+![ThoughtGraph 工作台：左侧预览文章，右侧使用 AI 助手润色和排版](docs/workbench.png)
 
-## Privacy and limitations
+<p align="center"><sub>左侧专注阅读，右侧继续编辑。截图使用模拟会话与模拟 API 响应。</sub></p>
 
-Raw capture is held internally for editing and undo; final HTML contains only the current version. The editor session and undo stack are not persistent; export before refreshing/closing. API requests send editable conversation text and revision instructions only after explicit authorization; layout requests send layout settings and instruction. Never include confidential material unless permitted. API usage may cost money. The renderer retains MathML, code frames with copy buttons, and SVG/canvas snapshots where readable. Conversation images are fetched as original bytes at the largest `srcset` resolution available and embedded at their natural size (small images are never upscaled, large ones are capped by the configured image width). Images behind login-only URLs, blocked by the image host, or delivered through WebGL canvases may still fall back to a link or placeholder. Self-contained same-origin iframe widgets are copied into the export as sandboxed, runnable iframes; widgets that depend on external CDN files may not work offline. Inline canvas/SVG diagrams driven by the ChatGPT page's own JavaScript have no portable code in the message DOM, so they are saved as static snapshots. Attachments, virtualized history and hidden branches may not be fully captured.
+## 从对话到文章
 
-## Validation
+有些对话值得保存，也值得再整理一次。ThoughtGraph 把捕获、编辑和导出放在一个工作台里，保留提问与回答的脉络，让你在发布或归档之前继续打磨。
 
-Node syntax checks and Chromium/Playwright simulated API and extension-storage workflow passed: initial polish, current-draft targeted revision, undo, validated layout update, single-version HTML download without superseded question text, code frame, MathML, search and theme. Browser policy in the development environment blocks installing real extensions; no real ChatGPT account or real API gateway was tested. Demo and screenshot use synthetic sample content and mock API responses.
+| 捕获对话 | 继续打磨 | 带走文章 |
+| :--- | :--- | :--- |
+| 捕获当前 ChatGPT 会话，尽可能保留公式、代码和图片。 | 润色全文或指定消息，用自然语言调整表达与排版，支持撤销。 | 导出单份 HTML，支持离线阅读、搜索、深浅主题和打印。 |
 
-## License
+## 快速开始
 
-MIT © 2026 Dongliang Nie. See [LICENSE](LICENSE).
+### 1. 安装扩展
+
+从 [Releases](https://github.com/dongliangnie/thoughtgraph/releases) 下载扩展压缩包并解压，也可以直接使用本仓库的源码目录。
+
+1. 打开 Chrome 的 `chrome://extensions/`，或 Edge 的 `edge://extensions/`。
+2. 开启「开发者模式」，点击「加载已解压的扩展程序」。
+3. 选择包含 `manifest.json` 的文件夹。
+
+更新时，覆盖**原来的扩展目录**，再点击扩展卡片上的「重新加载」。使用同一路径有助于保留本机配置；若切换目录，可能需要重新填写 API 凭证。
+
+### 2. 连接 AI 服务
+
+点击扩展弹窗中的 **API 设置**，填写服务地址、模型 ID 和 API Key，勾选发送授权后点击 **保存并授权**。
+
+支持 OpenAI、DeepSeek、OpenRouter、Ollama 本地服务，以及其他 OpenAI 兼容接口。设置页在独立标签页中打开，切换窗口也不会关闭。
+
+> API Key 可选择仅保存在本机，保存时未加密。共享设备请勿勾选「记住 Key」。使用远程模型可能产生 API 费用。
+
+### 3. 捕获并导出
+
+打开要整理的 ChatGPT 会话，点击 **捕获并增强**。捕获期间请保持当前会话，不要切换或滚动页面。
+
+工作台打开后，若已保存所需配置和授权，会自动开始初次润色。完成后检查左侧稿件，继续修改，最后点击右上角 **导出增强版**。
+
+## 使用指南
+
+### 用一句话继续修改
+
+在右侧 **继续修改** 中选择类型与范围，输入要求，点击 **应用修改**。
+
+| 想做什么 | 操作示例 |
+| :--- | :--- |
+| 打磨整篇表达 | 选择「文字编辑 → 全文」，输入「让表达更简洁，保留技术细节」。 |
+| 只修改提问 | 选择「文字编辑 → 所有提问」，输入「把提问改得更适合学术讨论」。 |
+| 调整图片大小 | 选择「网页排版」，输入「图片宽度 600px」。 |
+| 去掉一条回答 | 打开「消息管理」，找到对应回答并点击「删除回答」。 |
+| 恢复上一次修改 | 点击「撤销」，恢复上一次操作前的稿件与排版。 |
+
+**快捷键：** `Ctrl + Enter` / `⌘ + Enter` 应用修改。
+
+每轮修改都基于**当前稿件**。文字编辑可以选择全文、所有提问、所有回答或单条消息；排版调整作用于整篇文章。删除的回答可在导出前恢复，撤销最多保留 12 次内存快照。
+
+<details>
+<summary><strong>支持哪些排版调整？</strong></summary>
+
+<br>
+
+| 项目 | 可选值 |
+| :--- | :--- |
+| 图片宽度 | 480 / 600 / 720 / 900 px |
+| 正文字号 | 15–20 px |
+| 内容宽度 | 680 / 780 / 900 / 1020 px |
+| 独立公式缩放 | 1.12 / 1.18 / 1.3 / 1.4 倍 |
+| 代码块主题 | 浅色 / 深色 |
+
+排版结果经过允许值校验，不执行模型生成的任意 CSS、HTML 或 JavaScript。文字编辑会保护代码、公式、图片、表格与链接，不支持任意重组文章结构、生成新插图或跨消息排序。编辑记录用于回顾操作，不会作为完整聊天历史发送给模型。
+
+</details>
+
+### 导出的文章有什么？
+
+导出文件只包含当前稿件，可独立打开，支持对话搜索、按角色筛选、深浅主题、图片放大、内容复制和打印。原始文本副本、API Key 和编辑指令不会写入导出文件。
+
+未经成功处理的提问会阻止导出；未经处理或处理失败的回答，需要确认后才能按当前内容导出。模型判断无需改动的文字，以及只含受保护内容的消息，可以保持原样。
+
+> **关闭前记得导出。** 当前会话和撤销记录只保留在内存中，刷新或关闭工作台后不会恢复。
+
+## 数据与使用边界
+
+- **发送前授权。** 文字编辑会将可编辑的对话文字和修改要求发送到你配置的 API；排版请求发送当前排版设置与要求。更换 API 地址会取消之前的发送授权。
+- **发布前核对。** 编辑有数字和长度校验，但无法保证语义完全不变。请核对术语、结论与关键数据。
+- **捕获有范围。** 仅处理当前会话中能够捕获的内容，隐藏分支、虚拟化的历史记录和附件可能不完整。
+
+<details>
+<summary><strong>图片、公式和交互内容的保留方式</strong></summary>
+
+<br>
+
+- 保留 MathML 公式、带复制按钮的代码块，以及可读取的 SVG / canvas 快照。
+- 尽可能获取图片 `srcset` 中的最高分辨率原图并内嵌；小图不主动放大，大图按设置限制宽度。扩展请求 `*.oaiusercontent.com` 访问权限，用于下载会话原图。
+- 需要额外登录、被图片主机阻止，或通过 WebGL 渲染的内容，可能退化为链接、占位或静态快照。
+- 自包含、同源的 iframe 小组件可作为沙箱组件导出；依赖外部 CDN 的组件不保证离线可用。依赖 ChatGPT 页面脚本的内联图表通常保存为静态快照。
+- 编辑器预览使用沙箱 iframe；搜索、筛选、主题和打印等阅读工具在导出的文章中提供。
+
+</details>
+
+## 开发与验证
+
+原生 HTML、CSS、JavaScript，基于 Manifest V3，无需构建即可加载源码目录。
+
+已通过 JavaScript 语法检查，以及 Chromium / Playwright 下的模拟 API 与扩展存储流程验证；新版界面检查覆盖 1440、1024、768 和 390px 宽度。尚未验证真实 ChatGPT 账号捕获与真实 API 网关的端到端流程。
+
+本机 E 盘副本、后台自动同步和验证范围见 [开发说明](docs/development.md)。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Dongliang Nie
