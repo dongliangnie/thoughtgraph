@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "ThoughtGraph \u2014 Dialogue Editor",
+  "version": "0.4.0",
+  "description": "Capture ChatGPT conversations, enhance them with your own AI endpoint, and export offline HTML.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "action": {
+    "default_title": "Save to ThoughtGraph",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  },
+  "host_permissions": [
+    "https://*.oaiusercontent.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}
