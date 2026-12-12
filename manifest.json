@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ThoughtGraph \u2014 Dialogue Editor",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Capture ChatGPT conversations, enhance them with your own AI endpoint, and export offline HTML.",
   "permissions": [
     "activeTab",
